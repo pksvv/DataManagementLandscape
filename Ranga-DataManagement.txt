@@ -1,0 +1,204 @@
+The reporting also where the reporting how the reporting changes and where people should
+go to see the accuracy of the reports right that's one thing on the reporting third thing
+is whether the systems which are inbound or outbound whether they can consume the
+data in two ways one is are they consuming in consolidated way or are they consuming
+by market by market.
+So these three rationals okay okay and first thought process was mine was metadata should
+be here maybe I'll shift it here and as assumptions will be like what you call our fusion will
+become a SOR for all the master data and there will be a sync to the on-prem system
+covering all the aspects maybe here we need to have one integration built because
+existing interfaces should change to fusion and then from fusion to on-prem and integration
+which is in that existing format or whatever the format it would be will be passed on to
+on-prem so it's a heavy lifting I would say on an supplier as well as the employee feeds.
+Okay so got it I mean I totally understand I mean there are certain things but for me
+I would suggest one thing if you can like is the second slide a point of departure
+that's what the second slide tells about the second one.
+This one?
+No no second slide.
+No this one okay no this is where it says this is this is what is presented to debit
+fabric internal okay this is like you presented that this is how it will go it is going to
+look like but how does it happen today I mean sab kuch on-prem hai aur humare saare
+transactions outbound niche jaa rahe hain where does the reporting happen.
+Now Oracle see there is in EBS itself in Oracle on-prem itself the reporting happens okay I mean
+in p2p side right people the reporting is more on the transactional reporting it's not what you
+call analytical reporting yeah okay yeah and analytical report is happening here if you see
+right this one where we are actually sending data to corner store maybe future loomi whenever
+that transaction I mean that replication of data is now happening right so whenever that cut over
+happens but until now what we are sending is from p2p side like from maybe purchasing invoicing
+fixed assets okay payments all there is a daily feed which is going to corner store okay
+daily twice okay depending on the frequency I think some are daily ones and some are daily
+twice okay so this is happening and that's where the analytical part will come into picture
+or analytical reporting which will be a usually a delayed data okay now here it's real-time
+reporting when the transaction comes in whether it's loaded whether it is reported whether it is
+paid correct so this is on a transactional level reporting which we have to depict in
+p2p for all there are two types here one is what you call market level reporting okay where they
+see a file coming in file gets processed invoice gets created and invoice gets paid all these
+things they need to have a daily there is a daily payment run which will happen and that
+will that should reflect by end of the day with the reports in the reports correct I got
+it right so so primarily okay so as we speak right now I mean there are three things right
+one is the ops operational work stream right so that's what you were discussing with uncle
+right then there is you have to solve the reporting you have to solve for the integrations
+correct these are the three things that you have to solve for yes yes yes what is meant
+by operations you mean the end users whatever they are doing with the system
+yes because they they enter some invoice correct they approve some invoice or purchase order you
+are assume purchase order and invoice anything okay they enter in the system whether it's
+directly into the oracle or from a third party where it is where we have integrated
+so they enter the transaction and approve or take that action so that will come down to oracle
+okay and they that's basically we are a payment system right we pay for vendors correct
+all the vendor vendors on that so when it comes up so how that on a daily basis on an
+elect today they load a invoice in for any market say us okay then they approve the
+PO and they get a invoice and we process that invoice and we pay so this is all what you call
+on a daily transactions happening in the system correct so when they want to when they
+improve when they approve the invoice it should be in oracle finally where report will be
+extracted from oracle to say that it is paid this is more of a transactional reporting
+where they don't want a delay in the reporting right it cannot be like
+godless hours or 28 that is what one thing is so that's the first thing we need to solve for
+in the reporting side take care when we market into the cloud okay then any market level
+reporting they can go ahead and maybe we can do a user training and ask them to
+run those reports and build those reports for their correct still there is some reports which
+are in global in nature like open PO balances okay all the pending payments okay for the
+for a supplier or for a operating unit for entire as a what you call spend analytics we
+call it right so how much spend is pending correct so those are global in nature so for
+that i need to bring the data from cloud or i need to push data to an there is there are
+two three ways to solve this right when you push the data to a one central data okay where you
+central data with on-prem will send and cloud will send and build a reporting but in this case
+what happens is your user management will completely change correct now today they are
+logging into some system from tomorrow they might have to log in into a different system
+okay but for a one market when i do a one market this is a bigger change correct so if i push
+back the data to the current on-prem instance and change that report to reflect this data
+correct so it will be a user experience will be what you call there's no change
+right we have so many users which will see these reporters there is no change in that
+if they want global reports
+that is the reason i wanted this to be backing transactional data to be syncing we here
+no i get your point so primarily the global reports will need to be solved
+in case we make that a master right yes
+what are the other patterns i mean i'm sure are there any specified patterns as such
+for such implementations like how how there are two three ways right you can actually build
+one is you push the data to the ebs which is currently it is also a database right it is not
+in ebs it's not only p2p data you can have your own schemas you can have your own things
+and push it back okay and there is a ui already to capture and show the data of the table
+correct second approach you put a one more database you push the on-prem data
+as well as the cloud data and build a ui on it to showcase the global reporting
+okay this is second pattern third pattern is moving all your on-prem data to an
+oracle analytical cloud as well as the fusion cloud into that and report that in that so
+three ways the people got it all three different sessions yeah yeah so and there are pros and
+cons to it right so i mean we can go on either of these but we have to make a
+decision on that side so okay um yeah we just saying what we were what my thought process
+of assumptions were i will change all the global reports and if i push back the data
+into a reporting schema okay like i was showing here right so let's have a reporting schema in
+on-prem okay and that would come down and you just have to change all the global reports now
+they are referring 10 tables now tomorrow it will level refer the 11th table and give the
+data to the users so user they are going there is no difference in their user experience
+running the reports or anything it's all from a backend you need to handle but this will have
+like pushing data of purchasing pushing data of invoicing pushing data of payments all streams
+fixed assets so all four streams have to push data back to reporting schema but the schema
+itself will be different right so we have to do a build for all that correct yes yes yes we
+have to build yes yes okay
+okay i mean i'm just hearing i just want to yeah just soak in okay i don't have any yeah
+input so reporting i think you are clear like three types of reporting i was choosing the
+first one of ebs with less user experience user should not go into multiple places to
+get this done and when we say like majority of the markets are moved to cloud okay then i want
+to switch back to oracle oac and referring on-prem data to there so but one more thing i mean
+see ultimately there is a operational change for user anyways correct let's say i implemented
+now you are saying the report of for israel will be the transactional report for israel
+will come from on-prem while the transactions are happening in cloud correct yes yes and this
+is only for global or for even i mean the local reports as well a local report they can
+go to that use that that system and extracted market reports all right now how about the other
+one i mean that metadata one that we are yeah metadata so metadata there are two scenarios
+one was like you push the metadata don't touch the existing interface okay and let that come
+in uh like we have like three or four right like one is employee data one is supplier data
+and another is rcs or responsibility centers which are coming from drm okay so these three
+sources if i don't want it if i take it into erp and then push the data to cloud which is
+required for that market okay that is what we have done for israel when we did israel okay
+okay israel we have israel cloud instance right which is yeah correct correct
+so in that case we were actually having a lot of issues on the israel like seeing data issues
+we were repushing the data that prior integration was almost having a lot of issues so i thought
+maybe but resending data because it was in our control to reset the data to repush the data
+process the reprocess the file all those things so i thought that is the reason we will have more
+control because only one market is on that side which will be of uh impact would be less if
+something is not synced there okay if i bring metadata here if any failure on one of the
+supplier data correct or employee data would have an issue at the on-prem on the 27 markets
+that's what my thought process was that i mean i mean i need to get the stats and everything
+for that like how many suppliers will get created on each day but first initially also
+when we do a first time implementation right and first time load that will have some issues
+so i wanted to avoid that risk and push the data which is required for cloud itself
+so now if we i mean uncle was saying that we will actually take that risk and push all the data
+first so that our next markets will become smoother
+okay yeah i mean i i definitely uh i mean i heard that so i mean can i give you one
+small two cents what i'm hearing from you is a lot of design uh options right and the pros and
+cons correct yeah where i'm uh you know unable to follow you is i mean there is a lot of
+information ranga but it's not written every anywhere right it's just in the form of a
+diagram so i mean to start with maybe if we can just you know move a bit away from the diagram
+and like just go back to the let's say a spreadsheet or something and just write down
+all these like for reporting these are the three options these are the pros and cons why
+we have selected this for out bounds these are the options design options these are the
+pros and cons and why we are recommending something right so if you can have that
+thing written anywhere these are certain data points we would you know want to maybe double
+click on it as well at times what happens is we you might want to support your design uh option
+selection by giving the amount of let's say you know there is a lot of global reporting
+and these there are x amount of x number of global reports so we have to kind of use this
+solution so so and so forth so so primarily if you can just at least at a high level
+write that down that will you know set a lot of context i don't know how you feel about it
+but i am definitely wanting that we should have at least some kind of solution options
+documentation maybe a very raw in a excel sheet you can just mention and then you
+say these are the pros and cons and you recommend one of them okay yeah yeah we'll
+put that up then reporting integrations and as well as master data master data yeah out bounds
+as well right so i don't know i mean the integrations you mentioned correct okay yeah
+in bounds and out bounds
+three layers on three options from maybe somewhere with see initially it came out as a diagram so
+that's why i wanted to bring down this diagram into an one more enable next version of whatever
+i mean
+so if we do it right now and it goes for a rework
+we're just throwing so much of the effort out we will do it at a point where we we start
+converging and once we have a convergence then we will go ahead and you know start visually
+depicting it and i i mean you can definitely use me on the slides that's one thing where i can
+definitely start helping you out but i mean at least on a thought structure process i would
+want to see how you are restructuring your thoughts maybe if you can maybe i'll just take
+the liberty i don't know how busy you are no it's fine i think we have to we have to
+anyways turn it back right anyways we have to do this i mean whatever we have to do this
+correct correct okay so primarily we just i'm sharing my screen give me a sec
+so we just write about the problem statements right so integrations reports
+uh whatever right so we just mention it and then we primarily i mean whatever is the next
+then you primarily say okay reports uh solution option right one so it can be an excel sheet
+like a workbook where you just mention it can be another workbook where a worksheet
+where you can mention this option one option two wherever you feel
+okay and same way for the others right so on and so forth and then you primarily
+write the pros and cons against each of these
+yeah i mean we have that in mind but how do we depict that is the problem
+i mean don't worry about that first let's write it down we will we will figure that out
+we will figure that out we will we'll come uh pretty clean on that once we have everything
+written no so if you can quantify like if you can quantify like uh certain things like
+you mentioned like type of record reports are there right there is uh local there is global
+right so how many of them right uh so so on and so forth so if you just turn it into a very
+structured thought we will be able to depict it and primarily i mean i'm sure that once you
+start writing you will be able to you know figure out some more things around what needs
+to happen what what might you have you might have missed out you have mentioned ux you
+i mean i mean we'll take multiple sessions i'll not just i think that's what i have to offer as
+of now okay okay so whenever maybe i'll i'll do that uh the pros and cons and steps what
+are the options we have right maybe i'll list down that and some of the pros and cons
+which i could think of yeah and stats very basically stats i might have to reach out to
+business and some i have it and no worries i will we will only start with what you have
+in parallel if you feel you can do it easily then you do it otherwise hold it as of now
+okay yeah okay okay i mean ultimately i want to do a watertight case otherwise
+we will we will do that but maybe just to start with we will just
+do you know start with the information we have easily with us sure sure i think
+yeah i think uh we will list down i think i will list down this way only okay okay i'm
+already in something yeah and i'll put it in and i'm thinking not ppt maybe
+no no no don't don't waste your time just put it in a word document text document excel sheet
+whatever suits you the best that's your choice but document it okay first let's document it
+okay okay well i think i'll do that way and who is this i mean
+i mean
+i don't want to go with him you know with this this kind of structure
+i will only use him for the ppt once we are aligned we know what to create then we will
+tell him create this otherwise it's a waste of time at times you know he'll just keep
+interviewing yeah okay okay and one more data management right travel right i think
+should be but let's do it within the team as of now okay okay okay okay i'll list down this
+yeah i i don't want you to like uh answering to n number of people yeah i will be the filter
+once we are through then you can go ahead and do it anyway
+here once we are through once we align once we are very confident once we can argue and
+defend our stand great okay what i'll do is i'll share i'll working
+word i'll put it up people okay as soon as i update maybe i'll share i mean
+you can go through don't go for perfection just once you write it down just call me up
+whatsapp me slag me okay and then we can just okay okay okay okay okay get up and i'll share
+you you start reading the comments maybe i'll refine it again and maybe that will work out
+perfect yeah perfect great yeah thanks nice talking okay thank you bye nice talking to you
