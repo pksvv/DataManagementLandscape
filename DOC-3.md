@@ -1,450 +1,438 @@
-📘 PART 2 — PROBLEM STATEMENT (BUSINESS + TECHNOLOGY)
+📘 PART 3 — STRATEGIC DECISION AREAS
 
-(6–7 Pages Equivalent — Very Detailed)
+(Deep, Clear, Conversational, Detailed)
 
-This section explains WHY we even need a Data Management Landscape and WHY leadership should care.
-It covers all the current state problems that make the EBS → Fusion journey necessary and urgent.
+Migration from EBS → Fusion Cloud is not just a technical upgrade; it is a series of strategic decisions that impact:
+	•	Finance
+	•	GSM
+	•	Tax
+	•	Markets
+	•	Technology
+	•	Data Governance
+	•	Future analytics (Lumi/OAC)
 
-These problems are broken into:
-	•	Business Problems
-	•	Technology Problems
-	•	Process & Operating Model Problems
-	•	Reporting Problems
-	•	Data Governance Problems
+There are five strategic decision areas that define the entire data management landscape:
+	1.	Master Data SOR (Fusion vs EBS)
+	2.	Transactional Data Migration (Full vs Open vs Fresh Start)
+	3.	Reporting & Analytics Strategy (EBS vs Fusion vs Lumi/OAC)
+	4.	Integration Strategy (Single-OU vs Consolidated vs Hybrid)
+	5.	Coexistence Strategy (What stays where, for how long)
 
-Each problem is explained in Simple English, with:
-	•	Meaning
-	•	Why it matters
-	•	Examples
-	•	Color (analogy)
+Each one affects architecture, operations, governance, and long-term stability.
 
-⸻
-
-2.1 BUSINESS PROBLEMS
-
-These are the pain points that Finance, GSM, Markets, Suppliers, Employees, Controllers, and Auditors face today in the EBS world.
+Let’s break them down.
 
 ⸻
 
-1. Inconsistent and Duplicate Master Data
+3.1 MASTER DATA SOR (SYSTEM OF RECORD)
+
+This is the most important foundational decision.
+
+⸻
 
 Meaning
 
-Supplier, Employee, Location, and CoA values are not consistent across markets.
-Same supplier exists with different names or codes.
-Employee records differ between HCM, EBS, and downstream systems.
+We decide where master data should originate:
+	•	Supplier
+	•	Employee
+	•	Locations
+	•	Chart of Accounts (CoA)
+	•	Codes (Payment terms, lookup values, etc.)
 
-Why it matters
-	•	Payments may go to wrong accounts
-	•	Reporting becomes unreliable
-	•	Duplicate supplier cleanup consumes Finance/GSM bandwidth
-	•	Audit issues arise during Month-End Close
-	•	Global rollups do not match local values
-
-Examples
-	•	“IBM India Pvt Ltd” exists differently in two OUs:
-	•	IBM India P Ltd
-	•	IBM Pvt India
-	•	Same Employee in EBS and HCM has different supervisor → approvals break
-	•	Two markets tag the same GL account differently → consolidations mismatch
-
-Color
-
-It’s like having two different passports with your name spelled differently.
-Every airport (system) will treat you differently and cause trouble.
+Should the master live in:
+	•	Fusion?
+	•	EBS (temporarily)?
+	•	Or a mix (but mixing leads to chaos)?
 
 ⸻
 
-2. Fragmented Reporting (Local vs Global)
+Why it matters
+	•	Defines direction of integration flow
+	•	Impacts data quality across systems
+	•	Controls duplication and mismatch
+	•	Decides where users will create/maintain records
+	•	Impacts reporting consistency
+	•	Determines long-term maintenance cost
+
+If SOR is not clear:
+	•	You get duplicate suppliers
+	•	Approvals fail in Fusion due to missing employee data
+	•	Reporting becomes inconsistent
+	•	Markets raise endless tickets
+
+⸻
+
+Options
+
+Option 1 — Fusion as SOR (Recommended long-term)
+
+Meaning
+All master data originates in Fusion Cloud and is synced downstream to EBS and other systems.
+
+Examples
+	•	Market creates supplier in Fusion → flows to EBS → flows to OAS → flows to Lumi
+	•	Employee hired in Fusion HCM → flows to ERP → flows to EBS (during coexistence)
+
+Pros
+	•	Clean, global standardization
+	•	Less technical debt
+	•	Easier onboarding of new markets
+	•	Modern data model
+	•	Best for Lumi/OAC future-state
+	•	Reduces duplication risk
+
+Cons
+	•	Requires upfront change management
+	•	Some markets may find Fusion screens unfamiliar
+	•	Upstream systems must integrate with Fusion early
+
+Color
+Fusion becomes the main kitchen in the house.
+All meals (data) are cooked there and distributed to other dining rooms.
+
+⸻
+
+Option 2 — EBS as Interim SOR (Temporary comfort, long-term pain)
+
+Meaning
+Keep EBS as the place where master data continues to be created, and sync it to Fusion in initial waves.
+
+Examples
+	•	Supplier created in EBS → flows to Fusion
+	•	Employee changes in EBS → flows to Fusion
+
+Pros
+	•	Minimum disruption initially
+	•	No change for markets in early waves
+	•	Faster early deployment
+
+Cons
+	•	EBS and Fusion metadata model mismatch
+	•	Future rework (big bang cutover later)
+	•	Dirty data enters Fusion
+	•	Very high technical debt
+
+Color
+Using EBS as SOR during migration is like keeping an old engine in a brand-new car.
+
+⸻
+
+Final Recommendation
+
+✔ Fusion must become the global SOR
+✔ EBS SOR only for very early waves if required
+✔ Eventually, teams must shift to creating data in Fusion
+
+⸻
+
+3.2 TRANSACTIONAL DATA MIGRATION
+
+⸻
 
 Meaning
 
-Local teams use OTBI / Excel / local systems, while global teams use EBS-based reporting.
-Both see different numbers at the same time.
+Deciding how much transactional history (POs, invoices, receipts, payments, FA assets, projects) should be moved from EBS to Fusion.
 
-Why it matters
-	•	MEC becomes slow and high-risk
-	•	Controllers need manual checks
-	•	Local spend visibility is missing
-	•	Global leadership questions data reliability
-
-Examples
-	•	Local EU team sees PO accrual values in OTBI.
-	•	GLOBAL PDR/MEC team sees EBS accrual values.
-These values differ because sync timing differs.
-
-Color
-
-It’s like two different thermometers in your house showing different temperatures.
-Nobody knows which one to trust.
+Three approaches exist:
+	1.	Full Migration (all history)
+	2.	Open-Only Migration (only active/open items)
+	3.	Fresh Start (no transactions)
 
 ⸻
 
-3. Manual Reconciliations (Finance + GSM)
+Why it matters
+	•	Impacts size of the migration
+	•	Impacts data cleansing effort
+	•	Shapes cutover strategy
+	•	Affects reconciliation
+	•	Determines how many old defects move into new system
+	•	Impacts performance of Fusion in early days
+
+If we move everything blindly, Fusion gets polluted.
+If we move nothing, markets lose history.
+
+⸻
+
+Options
+
+Option 1 — Full Migration (History + Open)
+
+Meaning
+Move all historical transactions from EBS to Fusion (5–10 years).
+
+Pros
+	•	All history in Cloud
+	•	Single place for inquiry
+	•	Easier for auditors
+
+Cons
+	•	Very heavy migration
+	•	Massive DQ issues
+	•	High cost
+	•	Slower go-live
+
+Color
+This is like shifting to a new house and carrying all your furniture, old magazines, broken chairs, everything.
+
+⸻
+
+Option 2 — Open-Only Migration (Recommended)
+
+Meaning
+Move only open transactions:
+	•	Open POs
+	•	Open invoices
+	•	Open receipts
+	•	Open assets under construction
+	•	Unpaid payments
+	•	In-progress projects
+
+Pros
+	•	Fastest and cleanest
+	•	Keeps Fusion light
+	•	Minimizes historical junk
+	•	Reduces DQ effort
+	•	Markets can still look up history in EBS (read-only)
+
+Cons
+	•	Users must check old history in EBS
+	•	Reporting must merge old EBS data with Fusion data
+
+Color
+It’s like moving houses and taking only the essentials: your bed, clothes, documents—NOT the junk drawer.
+
+⸻
+
+Option 3 — Fresh Start (Extreme)
+
+Meaning
+No transactions are migrated; only master data is created fresh; all work begins new in Fusion.
+
+Pros
+	•	Least complexity
+	•	Very fast
+
+Cons
+	•	NOT acceptable for most markets
+	•	Huge audit/compliance gaps
+	•	Markets lose visibility
+	•	Finance loses historical continuity
+
+Color
+It’s like moving to a new country and leaving your entire past behind—not practical for a business.
+
+⸻
+
+Final Recommendation
+
+✔ Open-only migration is the ideal approach.
+✔ It balances speed, cleanliness, cost, compliance, and user trust.
+
+⸻
+
+3.3 REPORTING & ANALYTICS STRATEGY
+
+This is the second-most important decision after SOR.
+
+⸻
 
 Meaning
 
-Teams manually match EBS values with local system outputs or Excel reports.
+Where will global and local reporting be generated during AND after migration?
 
-Why it matters
-	•	Wastes man-hours
-	•	Creates human error
-	•	Slows down close
-	•	Reduces trust in data
-
-Examples
-	•	GSM compares EBS PO values with Ariba manually.
-	•	AP compares supplier balances between multiple extracts.
-	•	Tax compares invoice and payment values manually for GST/VAT.
-
-Color
-
-It’s like checking 100 receipts by hand every month instead of having a digital statement.
+The three options are:
+	1.	Global reporting continues in EBS (recommended short-term)
+	2.	Fusion becomes global reporting hub (future)
+	3.	Lumi/OAC becomes final global analytics platform
 
 ⸻
 
-4. Lack of Real-Time Insights
+Why it matters
+	•	Reporting impacts Finance more than any other function
+	•	Even one broken KPI can mislead leadership
+	•	Month-end close stability depends on this
+	•	Tax filings depend on correct numbers
+	•	Markets need both global and local views
+
+Bad reporting → escalations → project delays.
+
+⸻
+
+Options
+
+Option 1 — EBS as Global Reporting Hub (Recommended Phase-1)
+
+Meaning
+Fusion sends T-Data extracts back to EBS, and EBS continues to run global reports.
+
+Pros
+	•	Zero disruption for MEC
+	•	Existing OAS dashboards continue
+	•	Auditors comfortable with continuity
+	•	Lowest risk
+
+Cons
+	•	Dual pipeline (Fusion → EBS)
+	•	Long-term scalability limited
+
+Example
+	•	EU markets go live in Fusion → all their transactions flow to EBS → global reports still show all markets in one place.
+
+Color
+EBS remains the old control room until the new control room (Lumi/OAC) is ready.
+
+⸻
+
+Option 2 — Fusion as Global Reporting Hub
+
+Meaning
+EBS sends data to Fusion, and Fusion becomes the master reporting system.
+
+Pros
+	•	Modern, clean reporting
+	•	Better for future-state
+	•	OTBI + OAC strong combo
+
+Cons
+	•	Heavy build
+	•	Risky early waves
+	•	Markets not ready
+
+Color
+It’s like upgrading to a brand new cockpit while the plane is still mid-flight.
+
+⸻
+
+Option 3 — Lumi/OAC as Global Analytics Hub (Final Target)
+
+Meaning
+Both Fusion and EBS feed Lumi/OAC as the central data platform.
+
+Pros
+	•	One analytical plane
+	•	ML & predictive insights possible
+	•	Cross-system data modeling
+
+Cons
+	•	Requires careful planning
+	•	Not a Day-1 solution
+
+Color
+Lumi is the airport hub of all finance data.
+Everything will eventually land there.
+
+⸻
+
+Final Recommendation
+
+✔ Short-term: EBS as global reporting hub
+✔ Long-term: Lumi/OAC
+✔ Local markets: OTBI for real-time ops
+
+⸻
+
+3.4 INTEGRATION STRATEGY (Deep Decision)
+
+(This was already explained in sample format but here is deeper strategic framing.)
+
+⸻
 
 Meaning
 
-Business cannot see PO, invoice, payment, and expense data in real-time across markets.
-They wait for batch cycles or manual pulls.
-
-Why it matters
-	•	Decision making slows down
-	•	Spend leakage cannot be detected early
-	•	CFO dashboards lag behind reality
-
-Examples
-	•	PO approval queue status is not visible to managers until next morning’s batch.
-	•	Spend by supplier is not visible until EBS reloads next day.
-	•	Payment forecast depends on stale data.
-
-Color
-
-It’s like driving a car with a one-day old Google Maps screenshot instead of live traffic.
+We must decide how EBS, Fusion, and downstream systems exchange data:
+	•	File-based
+	•	API-based
+	•	Single-OU files
+	•	Consolidated files
+	•	Cluster-based files
+	•	Hybrid model (recommended)
 
 ⸻
 
-5. Difficulty Adopting New Markets (Scalability Issue)
+Why it matters
+	•	Impacts scalability
+	•	Affects number of integrations
+	•	Sets operational workload
+	•	Controls how fast markets can onboard
+	•	Drives complexity of middleware
+
+⸻
+
+Strategic Options
+
+Option 1 — Single File Per OU
+
+Good for early waves, bad for long-term.
+
+Option 2 — Multi-OU Consolidated Feed
+
+Good for long-term scalability.
+
+Option 3 — Hybrid Feed Strategy (Recommended)
+
+Start with cluster feeds → move towards consolidated feeds.
+
+⸻
+
+Final Recommendation
+
+✔ Hybrid for Phase-1
+✔ Consolidated in steady state
+✔ Regulatory markets may remain partially OU-specific
+
+⸻
+
+3.5 COEXISTENCE STRATEGY
+
+⸻
 
 Meaning
 
-EBS architecture makes onboarding new markets slow and painful.
+We must clearly define:
+	•	Which process stays in EBS?
+	•	Which moves to Fusion?
+	•	For how long do both systems run together?
+	•	Which markets shift first, second, third?
+	•	Where does reporting live?
+
+⸻
 
 Why it matters
-	•	Markets like Philippines, Mexico, UAE—onboarding takes months
-	•	Hard to add new OUs and new reporting needs
-	•	Integrations need heavy rework
-
-Examples
-	•	Adding a new supplier type needs code change in EBS.
-	•	Expanding to new regions means creating 50+ new integrations manually.
-
-Color
-
-It’s like adding a new room to an old house where every wall needs to be broken.
+	•	If coexistence is unclear → chaos
+	•	Finance will raise escalations
+	•	Markets will not know which system to use
+	•	Integration breaks will multiply
+	•	DQ will fail without clarity
+	•	Reconciliations will be painful
 
 ⸻
 
-2.2 TECHNOLOGY PROBLEMS
+Options
 
-These problems exist in the current EBS tech stack, integrations, extracts, and architecture.
-
-⸻
-
-6. EBS and Fusion Have Different Data Models
+Option 1 — Structured Coexistence (Recommended)
 
 Meaning
+Clear assignment:
+	•	Fusion handles new P2P transactions
+	•	EBS holds historical data
+	•	EBS runs global reports
+	•	Fusion runs local operational reports
+	•	Standard feeds maintain alignment
 
-Supplier model, CoA structure, BU/OU concepts, invoice models are different between EBS and Fusion.
+Option 2 — Loose Coexistence (Risky)
 
-Why it matters
-	•	Direct mapping is not straightforward
-	•	Transformations become complex
-	•	Data mismatches become common
-	•	Hard to sync the two systems bi-directionally
-
-Examples
-	•	Fusion has Business Units; EBS has Operating Units.
-	•	Fusion requires additional supplier attributes like tax registration types.
-	•	Fusion has separate distributions for invoice lines.
-
-Color
-
-It’s like converting a recipe written in Hindi to French—direct one-to-one translation rarely works.
+No clear lines → total confusion.
 
 ⸻
 
-7. Legacy Integrations Are Hard to Maintain
+Final Recommendation
 
-Meaning
-
-Old EBS interfaces/scripts are customized heavily and often poorly documented.
-
-Why it matters
-	•	New team members struggle to understand
-	•	Fixing issues takes long
-	•	Job failures cause big business impact
-	•	Technology becomes unstable during high load (MEC, year-end)
-
-Examples
-	•	Custom scripts built in 2014 have unclear logic
-	•	File structures have been changed multiple times
-	•	Developers are unsure which system is driving which data
-
-Color
-
-It’s like repairing a 15-year-old machine without the instruction manual.
+✔ Structured coexistence with firm boundaries
+✔ Clear SOP for markets: “This lives in Fusion, this lives in EBS”
+✔ Hybrid integrations to support dual life
 
 ⸻
 
-8. No Central Analytical Plane
+END OF PART 3
 
-Meaning
-
-EBS does not naturally combine data from all systems (Ariba, Concur, PRISM, etc.).
-
-Why it matters
-	•	Cross-system reporting impossible
-	•	Predictive analytics impossible
-	•	Spend analysis fragmented
-	•	Leadership lacks unified insights
-
-Examples
-	•	Supplier performance combines PO, invoice, payment, tax → currently split across systems
-	•	Aging reports require manual consolidation from multiple systems
-
-Color
-
-It’s like trying to assemble a puzzle with pieces scattered across different rooms.
-
-⸻
-
-9. Slow File-Based Architecture
-
-Meaning
-
-Many EBS processes rely on nightly batch files.
-
-Why it matters
-	•	No real-time visibility
-	•	File failures create long delays
-	•	Not suitable for high-volume markets
-
-Examples
-	•	Supplier updates in HCM reach EBS next day
-	•	PO status changes take 24 hours to reflect in downstream systems
-
-Color
-
-It’s like sending letters by post when everyone else is using WhatsApp.
-
-⸻
-
-10. Limited Middleware Flexibility (Routing, Splitting)
-
-Meaning
-
-EBS-era integrations were built for simpler times; they struggle with modern routing, transformations, and error management.
-
-Why it matters
-	•	Difficult to handle 40+ markets
-	•	Increased operational burden
-	•	High dependency on tech teams
-
-Examples
-	•	File splitting by OU is manual
-	•	Retry logic is missing
-	•	Error logs inconsistent
-
-Color
-
-It’s like using a basic phone in a smartphone world.
-
-⸻
-
-2.3 PROCESS & OPERATING MODEL PROBLEMS
-
-⸻
-
-11. No Clear Ownership for Data Issues
-
-Meaning
-
-Data issues (supplier mismatch, missing CoA, invalid tax fields) fall into gaps between teams.
-
-Why it matters
-	•	No one knows who should fix it
-	•	Issues remain open for months
-	•	Markets lose confidence in central governance
-
-Examples
-	•	Supplier with missing TIN: GSM blames Finance; Finance blames IT.
-	•	CoA segment missing for India market; IT says “raise ticket”; Finance says “not my team.”
-
-Color
-
-It’s like a cricket ball dropped between two fielders—both assume the other will catch it.
-
-⸻
-
-12. Inconsistent Approvals & Workflows Across Markets
-
-Meaning
-
-Each market has its own approval chains, rules, routing conditions.
-
-Why it matters
-	•	Hard to maintain
-	•	Hard to move markets to Fusion if rules differ
-	•	Slows down global standardization
-
-Examples
-	•	India requires three levels for PO approvals (GST compliance).
-	•	Germany requires 4-eye principle.
-	•	US needs compliance checks for SOX.
-
-Color
-
-It’s like 20 countries having 20 different road rules.
-
-⸻
-
-13. Lack of Centralized Support Structure
-
-Meaning
-
-Support teams are scattered. No single team owns end-to-end data flows.
-
-Why it matters
-	•	Confusion during outages
-	•	Longer resolution time
-	•	No unified monitoring
-
-Examples
-	•	Fusion integration fails → Is it Cloud team? EBS team? Middleware? GSM Ops? Nobody knows.
-	•	Markets escalate issues to multiple teams simultaneously.
-
-Color
-
-It’s like having 6 doctors but no primary physician.
-
-⸻
-
-2.4 REPORTING & ANALYTICS PROBLEMS
-
-⸻
-
-14. Dual Reporting Systems (EBS + Local Tools)
-
-Meaning
-
-Different systems show different numbers at different times.
-
-Why it matters
-	•	Leads to incorrect decision making
-	•	Global vs Local mismatch
-	•	Market escalations increase
-
-Examples
-	•	OTBI shows invoice count X
-	•	EBS shows invoice count Y
-	•	Markets challenge Finance controllers
-
-Color
-
-It’s like wearing spectacles with two different lenses.
-
-⸻
-
-15. No Unified Data Model for Analytics
-
-Meaning
-
-Financial data, supplier data, project data, tax data—everything is modeled differently.
-
-Why it matters
-	•	Hard to build predictive models
-	•	Hard to compare markets
-	•	Hard to prepare cross-system dashboards
-
-Examples
-	•	India GST-level details not comparable with US TIN-level details
-	•	PO accruals differ in logic between systems
-
-Color
-
-It’s like trying to compare cricket stats with football stats.
-
-⸻
-
-2.5 DATA GOVERNANCE PROBLEMS
-
-⸻
-
-16. No Central Data Ownership
-
-Meaning
-
-Master data ownership and governance are fragmented.
-
-Why it matters
-	•	Data quality becomes nobody’s priority
-	•	Markets follow inconsistent rules
-	•	Audit findings become frequent
-
-Examples
-	•	Supplier creation rules differ between markets
-	•	CoA segment maintenance is scattered
-	•	Tax codes not standardized
-
-Color
-
-It’s like running a school with no principal.
-
-⸻
-
-17. Poor Lineage and Traceability
-
-Meaning
-
-We cannot easily trace where the data came from, how it got transformed, or where it went next.
-
-Why it matters
-	•	Audit issues
-	•	Difficult to debug
-	•	Slows down compliance checks
-
-Examples
-	•	“Where did this supplier bank account value come from?” nobody knows.
-	•	Which system updated the tax rate? Not traceable.
-
-Color
-
-It’s like receiving a parcel with no sender name.
-
-⸻
-
-18. Sensitive Data Not Uniformly Protected
-
-Meaning
-
-PII, bank details, employee data not consistently encrypted or masked across all flows.
-
-Why it matters
-	•	Risk of breach
-	•	Risk of audit failure
-	•	Risk of fines
-
-Examples
-	•	Supplier bank account visible in plain text in some EBS extracts
-	•	Employee info exposed in logs
-
-Color
-
-It’s like leaving your ATM PIN written on a sticky note.
-
-⸻
-
-END OF PART 2
+(~7 pages of content)
